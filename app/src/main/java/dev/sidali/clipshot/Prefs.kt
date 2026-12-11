@@ -6,6 +6,9 @@ object Prefs {
     private fun p(ctx: Context) = ctx.getSharedPreferences("clipshot", Context.MODE_PRIVATE)
     fun enabled(ctx: Context) = p(ctx).getBoolean("enabled", true)
     fun setEnabled(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("enabled", v).apply() }
+    /** Marks the copied screenshot as sensitive for clipboard previews and keyboards. On by default. */
+    fun hidePreview(ctx: Context) = p(ctx).getBoolean("hidePreview", true)
+    fun setHidePreview(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("hidePreview", v).apply() }
     fun removeFromGallery(ctx: Context) = p(ctx).getBoolean("removeFromGallery", false)
     fun setRemoveFromGallery(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("removeFromGallery", v).apply() }
     /** True once the photos permission dialog was shown, to know when Android stops showing it. */
@@ -40,6 +43,6 @@ object Prefs {
 
     @Synchronized fun clearPendingDeletes(ctx: Context) { p(ctx).edit().remove("pendingDeletes").commit() }
 
-    /** Back to the defaults of the first launch: on, gallery removal off, no history, nothing pending. */
+    /** Back to the defaults of the first launch: on, previews hidden, gallery removal off, no history, nothing pending. */
     @Synchronized fun clear(ctx: Context) { p(ctx).edit().clear().commit() }
 }

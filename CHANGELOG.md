@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Hide from clipboard previews, a new option, on by default: the copied screenshot is marked private, so Android shows no preview of it and keyboards leave it out of their clipboard history. Pasting works the same. Turn it off in Options if you want to see the preview.
+
 ## 1.4.0
 
 - Clipshot's own colors: Sapin green, the same as the new icon, in light and dark, on a warm cream or deep green page. They no longer change with the wallpaper. Every text and background pair meets WCAG AA, checked by a test.

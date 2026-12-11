@@ -1,0 +1,1 @@
+Hide from clipboard previews, on by default: the copied screenshot is marked private, so Android shows no preview of it and keyboards leave it out of their clipboard history. Pasting works the same.

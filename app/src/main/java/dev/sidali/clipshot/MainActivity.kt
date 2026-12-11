@@ -107,12 +107,14 @@ private fun Screen() {
     var thumb by remember { mutableStateOf<ImageBitmap?>(null) }
     var askedOnce by remember { mutableStateOf(false) }
     var removeOn by remember { mutableStateOf(Prefs.removeFromGallery(ctx)) }
+    var hideOn by remember { mutableStateOf(Prefs.hidePreview(ctx)) }
     var canDelete by remember { mutableStateOf(Shots.canDelete()) }
     var captureOn by remember { mutableStateOf(BuildConfig.CAPTURE && CaptureService.isEnabled(ctx)) }
 
     fun refresh() {
         access = Shots.hasAccess(ctx); enabled = Prefs.enabled(ctx)
         removeOn = Prefs.removeFromGallery(ctx); canDelete = Shots.canDelete()
+        hideOn = Prefs.hidePreview(ctx)
         captureOn = BuildConfig.CAPTURE && CaptureService.isEnabled(ctx)
         val t = Prefs.lastTime(ctx)
         if (t != lastTime || (thumb == null && t > 0)) {
@@ -166,6 +168,8 @@ private fun Screen() {
                 StatusCard(enabled) { v -> MainSwitch.set(ctx, v); enabled = v }
                 LastCard(thumb, lastTime, count)
                 OptionsCard(
+                    hideOn = hideOn,
+                    onHide = { v -> Prefs.setHidePreview(ctx, v); hideOn = v },
                     removeOn = removeOn, canDelete = canDelete,
                     onRemove = { v ->
                         Prefs.setRemoveFromGallery(ctx, v); removeOn = v
@@ -299,32 +303,31 @@ private fun Divider() {
 
 @Composable
 private fun OptionsCard(
+    hideOn: Boolean, onHide: (Boolean) -> Unit,
     removeOn: Boolean, canDelete: Boolean, onRemove: (Boolean) -> Unit,
     captureOn: Boolean, onCapture: () -> Unit,
     onAddTile: (() -> Unit)?,
 ) {
-    if (!BuildConfig.REMOVE_FROM_GALLERY && !BuildConfig.CAPTURE && onAddTile == null) return
     Card {
         SectionLabel(stringResource(R.string.options))
         Spacer(Modifier.height(Tokens.space16))
-        var first = true
+        OptionRow(stringResource(R.string.hide_title), stringResource(R.string.hide_body)) { GreenSwitch(hideOn, onHide) }
         if (BuildConfig.CAPTURE) {
-            first = false
+            Divider()
             OptionRow(stringResource(R.string.capture_title), stringResource(R.string.capture_body)) {
                 if (captureOn) Box(Modifier.pressable(onClick = onCapture)) { Check() }
                 else Capsule(stringResource(R.string.capture_setup), onCapture)
             }
         }
         if (BuildConfig.REMOVE_FROM_GALLERY) {
-            if (!first) Divider()
-            first = false
+            Divider()
             OptionRow(
                 stringResource(R.string.remove_title), stringResource(R.string.remove_body),
                 note = if (removeOn && !canDelete) stringResource(R.string.remove_needs) else null,
             ) { GreenSwitch(removeOn, onRemove) }
         }
         if (onAddTile != null) {
-            if (!first) Divider()
+            Divider()
             OptionRow(stringResource(R.string.tile_title), stringResource(R.string.tile_body)) {
                 Capsule(stringResource(R.string.tile_add), onAddTile)
             }

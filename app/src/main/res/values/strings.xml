@@ -19,6 +19,8 @@
     </plurals>
     <string name="privacy">No internet permission. No account. No tracking.\nNothing ever leaves your phone.</string>
     <string name="options">Options</string>
+    <string name="hide_title">Hide from clipboard previews</string>
+    <string name="hide_body">The copy is marked private: Android shows no preview of it, and keyboards leave it out of their clipboard history. Pasting works the same.</string>
     <string name="remove_title">Remove from gallery</string>
     <string name="remove_body">One minute after the copy, the screenshot is deleted from your photos. It stays on the clipboard.</string>
     <string name="remove_needs">Waiting for \"All files access\", which is off. Turn it on in Permissions; Clipshot uses it for this one thing.</string>

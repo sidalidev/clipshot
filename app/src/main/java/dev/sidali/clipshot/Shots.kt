@@ -2,6 +2,7 @@ package dev.sidali.clipshot
 
 import android.Manifest
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -11,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.PersistableBundle
 import android.provider.MediaStore
 import android.util.Log
 import java.io.File
@@ -70,12 +72,23 @@ object Shots {
         }
 
         val uri = Uri.parse("content://$AUTHORITY/$name")
-        ctx.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newUri(ctx.contentResolver, ctx.getString(R.string.clip_label), uri))
+        val clip = ClipData.newUri(ctx.contentResolver, ctx.getString(R.string.clip_label), uri)
+        if (Prefs.hidePreview(ctx)) markSensitive(clip)
+        ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
         Prefs.recordCopy(ctx, id, name)
         prune(ctx)
         if (Prefs.removeFromGallery(ctx) && canDelete()) Cleanup.later(ctx, id, addedAt)
         return true
+    }
+
+    /**
+     * A screenshot often shows private things. Marked sensitive, the system's clipboard preview hides
+     * it (Android 13 and later) and keyboards leave it out of their clipboard history. Before
+     * Android 13 the same key is read by keyboards that support it.
+     */
+    private fun markSensitive(clip: ClipData) {
+        val key = if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE"
+        clip.description.extras = PersistableBundle().apply { putBoolean(key, true) }
     }
 
     /** True while a screenshot from the last few seconds is still being written (MediaStore "pending"). */
